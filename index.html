@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title>护理操作核查 · 警示清单</title>
+  <!-- Font Awesome 6 (免费版) 用于警示图标 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .card {
+      max-width: 600px;
+      width: 100%;
+      background: #ffffff;
+      border-radius: 36px 36px 28px 28px;
+      box-shadow: 0 20px 35px -8px rgba(0, 20, 30, 0.25), 0 10px 15px -6px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      padding: 28px 22px 32px 22px;
+      transition: all 0.2s ease;
+      border: 1px solid rgba(255, 215, 0, 0.15);
+    }
+
+    /* 标题装饰（非必须，但增加语境） */
+    .title-tip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+      background: #fef9e7;
+      padding: 12px 18px;
+      border-radius: 60px;
+      border-left: 6px solid #f1c40f;
+    }
+    .title-tip i {
+      font-size: 1.6rem;
+      color: #e67e22;
+    }
+    .title-tip span {
+      font-weight: 600;
+      font-size: 1.2rem;
+      color: #b85c00;
+      letter-spacing: 0.5px;
+    }
+
+    /* 提问列表 */
+    .question-list {
+      list-style: none;
+      margin: 10px 0 18px 0;
+      background: #fafcff;
+      border-radius: 32px;
+      padding: 10px 8px;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.02), 0 4px 12px rgba(236, 121, 0, 0.08);
+    }
+
+    .question-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px 12px;
+      border-bottom: 1px solid rgba(230, 126, 34, 0.15);
+      font-size: 1.2rem;
+      line-height: 1.4;
+      color: #1e2b3c;
+      font-weight: 500;
+    }
+    .question-item:last-child {
+      border-bottom: none;
+    }
+
+    /* 警示图标样式 — 醒目橙色 */
+    .question-item i {
+      font-size: 1.5rem;
+      color: #e67e22;
+      flex-shrink: 0;
+      margin-top: 2px;
+      filter: drop-shadow(0 3px 4px rgba(230, 126, 34, 0.25));
+      width: 2rem;
+      text-align: center;
+    }
+
+    .question-text {
+      flex: 1;
+      word-break: break-word;
+    }
+
+    /* 按钮面板：两个大按钮容器 */
+    .button-panel {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 36px;
+      margin-bottom: 8px;
+      justify-content: center;
+    }
+
+    /* 基础按钮样式 — 字体硕大、圆润、有闪烁动画 */
+    .action-btn {
+      flex: 1 1 220px;          /* 至少220px宽，不足则换行 */
+      min-width: 200px;
+      text-align: center;
+      padding: 22px 12px;
+      border-radius: 80px;       /* 超大圆角 */
+      font-size: 2.2rem;         /* 字体明显放大 */
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-decoration: none;
+      color: white;
+      background: #2ecc71;       /* 默认绿，会被覆盖 */
+      box-shadow: 0 12px 22px -10px rgba(0,0,0,0.3);
+      transition: transform 0.1s ease, box-shadow 0.2s;
+      border: 2px solid rgba(255,255,240,0.7);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      /* 动态闪烁 — 用金色光晕实现醒目闪烁 (不依赖背景变化，保证辨识度) */
+      animation: urgent-blink 1.2s infinite ease-in-out;
+    }
+
+    /* 独立的按钮颜色：完成了 (绿色调) */
+    .btn-yes {
+      background: #1e8449;        /* 深绿色底 */
+      background-image: linear-gradient(145deg, #27ae60, #1e8449);
+    }
+
+    /* 没完成 (红色警示) */
+    .btn-no {
+      background: #b03a2e;        /* 深红色底 */
+      background-image: linear-gradient(145deg, #c0392b, #a93226);
+    }
+
+    /* 点击轻触反馈 */
+    .action-btn:active {
+      transform: scale(0.96);
+      box-shadow: 0 5px 12px rgba(0,0,0,0.3);
+    }
+
+    /* 关键帧：光晕闪烁 + 微小白边闪烁 */
+    @keyframes urgent-blink {
+      0% {
+        box-shadow: 0 0 0 2px rgba(255, 215, 0, 0.4), 0 0 0 6px rgba(255, 193, 7, 0.2), 0 15px 25px -8px black;
+        border-color: rgba(255, 255, 200, 0.9);
+      }
+      25% {
+        box-shadow: 0 0 0 4px rgba(255, 223, 0, 0.9), 0 0 0 12px rgba(243, 156, 18, 0.5), 0 15px 30px -6px black;
+        border-color: #ffe484;
+      }
+      50% {
+        box-shadow: 0 0 0 2px rgba(255, 240, 100, 0.9), 0 0 0 20px rgba(241, 196, 15, 0.3), 0 18px 30px -6px black;
+        border-color: #ffdd99;
+      }
+      75% {
+        box-shadow: 0 0 0 4px #f39c12, 0 0 0 10px rgba(243, 156, 18, 0.5), 0 15px 25px -8px black;
+        border-color: #f1c40f;
+      }
+      100% {
+        box-shadow: 0 0 0 2px rgba(255, 215, 0, 0.4), 0 0 0 6px rgba(255, 193, 7, 0.2), 0 15px 25px -8px black;
+        border-color: rgba(255, 255, 200, 0.9);
+      }
+    }
+
+    /* 确保按钮内文字无下划线，且为白色 */
+    .action-btn:link, .action-btn:visited, .action-btn:hover, .action-btn:active {
+      color: white;
+      text-decoration: none;
+    }
+
+    /* 适应极窄屏幕：按钮单独占满一行，且字体稍微调小一丢丢（依然很大） */
+    @media (max-width: 450px) {
+      .action-btn {
+        font-size: 2rem;
+        padding: 18px 12px;
+        min-width: 160px;
+      }
+      .question-item {
+        font-size: 1.1rem;
+      }
+      .question-item i {
+        font-size: 1.4rem;
+        width: 1.8rem;
+      }
+    }
+
+    /* 再次确保六个提问的警示图标足够显眼 */
+    .fa-exclamation-triangle, .fa-triangle-exclamation {
+      filter: drop-shadow(0 2px 4px #e67e22);
+    }
+
+    /* 为了视觉舒适，添加底部小留白 */
+    .foot-note {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 0.85rem;
+      color: #a0aec0;
+      border-top: 1px dashed rgba(230, 126, 34, 0.2);
+      padding-top: 16px;
+    }
+    .foot-note i {
+      color: #e67e22;
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <!-- 顶部提醒装饰 (增加警示氛围) -->
+    <div class="title-tip">
+      <i class="fas fa-exclamation-triangle"></i>
+      <span>⚠️ 每项操作请确认后再点击</span>
+    </div>
+
+    <!-- 六个问题列表，每个都带警示图标 -->
+    <ul class="question-list">
+      <li class="question-item">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span class="question-text">1. 今天使用PDA扫码了吗？</span>
+      </li>
+      <li class="question-item">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span class="question-text">2. 输液换瓶点击结束了吗？</span>
+      </li>
+      <li class="question-item">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span class="question-text">3. 抽血化验扫码了吗？</span>
+      </li>
+      <li class="question-item">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span class="question-text">4. 输血时扫码了吗？</span>
+      </li>
+      <li class="question-item">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span class="question-text">5. 发口服药时扫描了吗？</span>
+      </li>
+      <li class="question-item">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span class="question-text">6. 注射执行扫码了吗？</span>
+      </li>
+    </ul>
+
+    <!-- 两大回答选项：完成了 / 没完成  动态闪烁、字体巨大 -->
+    <div class="button-panel">
+      <a href="https://www.wjx.top/vm/tFVwode.aspx" class="action-btn btn-yes" target="_self">
+        完成了
+      </a>
+      <a href="https://ying7293.github.io/fanhuijiaban/" class="action-btn btn-no" target="_self">
+        没完成
+      </a>
+    </div>
+
+    <!-- 脚注小提示（可选，不影响功能） -->
+    <div class="foot-note">
+      <i class="fas fa-bell"></i> 点击按钮即跳转，请根据实际情况选择
+    </div>
+  </div>
+
+  <!-- 注：所有链接均会在当前页面打开，无需新窗口；如需改变可修改target -->
+</body>
+</html>
